@@ -1,0 +1,101 @@
+@import "@xterm/xterm/css/xterm.css";
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: #1a1a2e; overflow: hidden; font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif; }
+
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+/* ===== Header ===== */
+#header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px; height: 32px; min-height: 32px;
+  background: #0d1326; border-bottom: 1px solid rgba(233,69,96,0.15);
+  flex-shrink: 0; user-select: none;
+}
+#header .left { display: flex; align-items: center; gap: 8px; }
+#header .title { color: #e94560; font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+#header .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #f87171; flex-shrink: 0; transition: background 0.3s;
+}
+#header .dot.on { background: #4ade80; box-shadow: 0 0 6px rgba(74,222,128,0.5); }
+#header .status-text { font-size: 11px; color: #666; transition: color 0.3s; }
+#header .status-text.on { color: #4ade80; }
+
+/* ===== Terminal ===== */
+#terminal-wrap { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+#terminal { height: 100% !important; }
+#terminal-wrap .xterm { height: 100% !important; }
+#terminal-wrap .xterm-screen { height: 100% !important; }
+.xterm-viewport { overflow-y: auto !important; }
+.xterm-viewport::-webkit-scrollbar { width: 6px; }
+.xterm-viewport::-webkit-scrollbar-thumb { background: rgba(233,69,96,0.3); border-radius: 3px; }
+
+/* ===== Overlay ===== */
+#overlay {
+  display: none; position: absolute; inset: 0; z-index: 10;
+  background: rgba(13,19,38,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+}
+#overlay.show { display: flex; }
+#overlay .msg { color: #888; font-size: 14px; }
+#overlay button {
+  padding: 10px 36px; font-size: 14px; border: none; border-radius: 20px;
+  background: #e94560; color: #fff; cursor: pointer; font-weight: 600;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+#overlay button:hover { transform: scale(1.05); box-shadow: 0 4px 20px rgba(233,69,96,0.4); }
+#overlay button:active { transform: scale(0.97); }
+
+/* ===== Mobile bar ===== */
+#mobile-bar { display: none; flex-shrink: 0; }
+
+/* ===== Mobile ===== */
+@media (max-width: 768px), (pointer: coarse) {
+  #header { height: 40px; min-height: 40px; padding: 0 14px; }
+  #header .title { font-size: 14px; }
+
+  #mobile-bar {
+    display: flex; flex-direction: column;
+    background: #111833; border-top: 1px solid rgba(233,69,96,0.12);
+    padding: 0; flex-shrink: 0;
+  }
+
+  .quick-keys {
+    display: flex; gap: 6px; padding: 6px 10px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .quick-keys::-webkit-scrollbar { display: none; }
+  .qk {
+    padding: 5px 14px; background: rgba(255,255,255,0.06); color: #aab;
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
+    font-size: 13px; white-space: nowrap; cursor: pointer;
+    font-family: 'SF Mono', 'Menlo', monospace; flex-shrink: 0;
+    transition: all 0.15s; -webkit-tap-highlight-color: transparent;
+  }
+  .qk:active { background: #e94560; color: #fff; border-color: #e94560; transform: scale(0.93); }
+  .qk-sep { width: 1px; background: rgba(255,255,255,0.08); flex-shrink: 0; margin: 4px 2px; }
+
+  .input-row {
+    display: flex; gap: 8px; align-items: flex-end;
+    padding: 8px 10px 8px 10px;
+  }
+  .input-row textarea {
+    flex: 1; background: #1a1f3a; color: #e0e0e0;
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
+    padding: 10px 16px; font-size: 16px; font-family: inherit;
+    resize: none; outline: none; min-height: 40px; max-height: 120px;
+    line-height: 1.4; transition: border-color 0.2s;
+  }
+  .input-row textarea:focus { border-color: rgba(233,69,96,0.6); }
+  .input-row textarea::placeholder { color: #555; }
+
+  .send-btn {
+    width: 40px; height: 40px; border: none; border-radius: 50%;
+    background: #e94560; color: #fff; cursor: pointer;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s; -webkit-tap-highlight-color: transparent;
+  }
+  .send-btn:active { transform: scale(0.9); }
+  .send-btn svg { width: 18px; height: 18px; }
+}
