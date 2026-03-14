@@ -3,7 +3,6 @@ const { WebSocketServer } = require("ws");
 const pty = require("node-pty");
 const http = require("http");
 const path = require("path");
-const { execSync } = require("child_process");
 const os = require("os");
 
 const app = express();
@@ -13,27 +12,26 @@ const wss = new WebSocketServer({ server });
 app.use(express.static(path.join(__dirname, "dist")));
 
 // --- Configuration ---
-var TMUX_SESSION = process.env.TMUX_SESSION || "claude";
 var WORK_DIR = process.env.WORK_DIR || os.homedir();
-var STARTUP_CMD = process.env.STARTUP_CMD || "claude";
+var SHELL = process.env.SHELL || (os.platform() === "win32" ? "powershell.exe" : "bash");
+var STARTUP_CMD = process.env.STARTUP_CMD || "";
 
 let sharedPty = null;
 const clients = new Set();
 
-function ensureTmuxSession() {
-  try {
-    execSync("tmux has-session -t " + TMUX_SESSION + " 2>/dev/null");
-  } catch {
-    execSync("tmux new-session -d -s " + TMUX_SESSION + " -c " + WORK_DIR);
-    execSync('tmux send-keys -t ' + TMUX_SESSION + ' "' + STARTUP_CMD + '" Enter');
-  }
-}
-
 function getOrCreatePty() {
   if (sharedPty) return sharedPty;
-  ensureTmuxSession();
 
-  sharedPty = pty.spawn("tmux", ["attach-session", "-t", TMUX_SESSION], {
+  var shellArgs = [];
+  if (STARTUP_CMD) {
+    if (SHELL === "powershell.exe" || SHELL === "pwsh") {
+      shellArgs = ["-NoExit", "-Command", STARTUP_CMD];
+    } else {
+      shellArgs = ["-c", STARTUP_CMD + "; exec " + SHELL];
+    }
+  }
+
+  sharedPty = pty.spawn(SHELL, shellArgs, {
     name: "xterm-256color",
     cols: 120,
     rows: 40,
